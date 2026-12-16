@@ -240,16 +240,40 @@
 
     <!-- 2027 교육훈련과정 계획 (2026-12-16, 자료: courses-2027.json) -->
     <section id="plan" class="w-full bg-[#eef2f8] border-b border-gray-200">
-        <div class="max-w-5xl mx-auto px-5 py-12">
-            <h2 class="text-2xl md:text-3xl font-bold text-center text-[#0b1043] mb-2">2027 교육훈련과정 계획</h2>
-            <p id="planSum" class="text-center text-[14px] md:text-[15px] text-gray-600 mb-6">교육과정 계획을 불러오는 중입니다.</p>
-            <div id="planTabs" class="flex flex-wrap justify-center gap-2 mb-5" role="tablist" aria-label="과정 구분"></div>
-            <div id="planList" class="space-y-2"></div>
-            <p id="planNote" class="text-[13px] text-gray-500 text-center mt-5"></p>
+        <div class="max-w-5xl mx-auto px-5 py-3">
+            <div class="planbar">
+                <button type="button" id="planToggle" class="planhead" aria-expanded="false" aria-controls="planBody">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                    <span class="pt">2027 교육훈련과정 계획</span>
+                    <span id="planSum" class="psum">불러오는 중</span>
+                    <svg class="chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <button type="button" id="planClose" class="planx" aria-label="계획 닫기" title="닫기" hidden>
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+            <div id="planBody" hidden>
+                <div id="planTabs" class="flex flex-wrap justify-center gap-2 mt-4 mb-4" role="tablist" aria-label="과정 구분"></div>
+                <div id="planList" class="space-y-2"></div>
+                <p id="planNote" class="text-[12.5px] text-gray-500 text-center mt-4"></p>
+                <div class="text-center mt-3 mb-2"><button type="button" id="planClose2" class="planx2" aria-label="계획 닫기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>접기</button></div>
+            </div>
         </div>
     </section>
     <style>
       #plan{scroll-margin-top:72px;}
+      .planbar{position:relative;}
+      .planhead{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;cursor:pointer;color:#0b1043;font-family:inherit;padding:6px 36px;border-radius:8px;}
+      .planhead:hover{background:rgba(11,16,67,.06);}
+      .planhead .pt{font-weight:700;font-size:15px;}
+      .planhead .psum{font-size:13px;color:#4b5563;}
+      .planhead .chev{transition:transform .15s ease-out;}
+      .planhead[aria-expanded="true"] .chev{transform:rotate(180deg);}
+      .planx{position:absolute;right:0;top:50%;transform:translateY(-50%);width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #c9d2df;background:#fff;color:#0b1043;border-radius:50%;cursor:pointer;}
+      .planx:hover,.planx2:hover{background:#f3f5f9;}
+      .planx[hidden]{display:none;}
+      .planx2{display:inline-flex;align-items:center;gap:4px;border:1px solid #c9d2df;background:#fff;color:#0b1043;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+      @media (max-width:520px){ .planhead{flex-wrap:wrap;row-gap:0;} .planhead .psum{width:100%;text-align:center;} }
       #planList details{background:#fff;border:1px solid #dde3ec;border-radius:12px;overflow:hidden;}
       #planList summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:10px;align-items:flex-start;}
       #planList summary::-webkit-details-marker{display:none;}
@@ -273,6 +297,16 @@
       function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
       function months(c){ var a = c['회차'].map(function(x){ return +x['시작'].slice(5, 7); }); var lo = Math.min.apply(null, a), hi = Math.max.apply(null, a); return lo === hi ? lo + '월' : lo + '~' + hi + '월'; }
       var DATA = null, cur = '';
+      function setOpen(on, scroll){
+        document.getElementById('planBody').hidden = !on;
+        document.getElementById('planClose').hidden = !on;
+        document.getElementById('planToggle').setAttribute('aria-expanded', on ? 'true' : 'false');
+        if (!on && scroll) document.getElementById('plan').scrollIntoView({ block: 'start' });
+      }
+      document.getElementById('planToggle').addEventListener('click', function(){ setOpen(document.getElementById('planBody').hidden); });
+      document.getElementById('planClose').addEventListener('click', function(){ setOpen(false); });
+      document.getElementById('planClose2').addEventListener('click', function(){ setOpen(false, true); });
+      if (location.hash === '#plan') setOpen(true);   // #plan 주소로 들어오면 펼쳐서 보여 줌
       function draw(){
         var list = DATA['과정'].filter(function(c){ return !cur || c['구분'] === cur; });
         document.getElementById('planList').innerHTML = list.map(function(c){
@@ -289,8 +323,8 @@
         DATA = d;
         var cs = d['과정'], runs = cs.reduce(function(a, c){ return a + c['회차'].length; }, 0);
         var b = String(d['기준일'] || '').split('-');
-        document.getElementById('planSum').textContent = cs.length + '개 과정 · ' + runs + '회 운영 (과정을 누르면 일정이 보입니다)';
-        document.getElementById('planNote').textContent = (b.length === 3 ? b[0] + '.' + (+b[1]) + '.' + (+b[2]) + '. 기준. ' : '') + (d['안내'] || '') + ' 문의: 교육운영팀 061-860-4735';
+        document.getElementById('planSum').textContent = cs.length + '과정 · ' + runs + '회';
+        document.getElementById('planNote').textContent = (b.length === 3 ? b[0] + '.' + (+b[1]) + '.' + (+b[2]) + '. 기준. ' : '') + (d['안내'] || '') + ' 과정을 누르면 일정이 보입니다. 문의: 교육운영팀 061-860-4735';
         var kinds = ['기본', '전문', '특별', '민관'].filter(function(k){ return cs.some(function(c){ return c['구분'] === k; }); });
         document.getElementById('planTabs').innerHTML = [''].concat(kinds).map(function(k){
           var n = k ? cs.filter(function(c){ return c['구분'] === k; }).length : cs.length;
@@ -301,7 +335,7 @@
         var dl = document.getElementById('lgCourseList');
         if (dl) dl.innerHTML = cs.map(function(c){ return c['회차'].map(function(x){ return '<option value="' + esc(c['과정명'] + ' ' + x['기수']) + '">'; }).join(''); }).join('');
       }).catch(function(){
-        document.getElementById('planSum').textContent = '교육과정 계획을 불러오지 못했습니다. 교육운영팀(061-860-4735)으로 문의해 주세요.';
+        document.getElementById('planSum').textContent = '불러오지 못함 · 문의 061-860-4735';
       });
     })();
     </script>
