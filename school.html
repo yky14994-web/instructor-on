@@ -250,7 +250,12 @@
                 </button>
             </div>
             <div id="planBody" hidden>
-                <div id="planTabs" class="flex flex-wrap justify-center gap-2 mt-4 mb-4" role="tablist" aria-label="과정 구분"></div>
+                <div class="flex flex-wrap justify-center items-center gap-2 mt-4 mb-4">
+                    <div id="planTabs" class="flex flex-wrap justify-center gap-2" role="tablist" aria-label="과정 구분"></div>
+                    <a href="2027_plan.xlsx" download="2027_전남소방학교_교육훈련과정_계획.xlsx" class="plandl" title="엑셀로 내려받기" aria-label="2027 교육훈련과정 계획 엑셀로 내려받기">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>엑셀</span>
+                    </a>
+                </div>
                 <div id="planList" class="space-y-2"></div>
                 <p id="planNote" class="text-[12.5px] text-gray-500 text-center mt-4"></p>
                 <div class="text-center mt-3 mb-2"><button type="button" id="planClose2" class="planx2" aria-label="계획 닫기"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>접기</button></div>
@@ -267,6 +272,8 @@
       .planhead .chev{transition:transform .15s ease-out;}
       .planhead[aria-expanded="true"] .chev{transform:rotate(180deg);}
       .planx2:hover{background:#f3f5f9;}
+      .plandl{display:inline-flex;align-items:center;gap:4px;border:1px solid #c9d2df;background:#fff;color:#0b1043;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none;}
+      .plandl:hover{background:#f3f5f9;}
       .planx2{display:inline-flex;align-items:center;gap:4px;border:1px solid #c9d2df;background:#fff;color:#0b1043;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
       @media (max-width:520px){ .planhead{flex-wrap:wrap;row-gap:0;} .planhead .psum{width:100%;text-align:center;} }
       #planList details{background:#fff;border:1px solid #dde3ec;border-radius:12px;overflow:hidden;}
