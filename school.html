@@ -238,12 +238,77 @@
         </div>
     </header>
 
-    <!-- 교육훈련과정 계획 업로드 안내 -->
-    <div class="w-full bg-[#eef2f8] border-b border-gray-200">
-        <p class="max-w-7xl mx-auto px-5 py-4 text-center text-[14px] md:text-[15px] text-[#0b1043] font-medium">
-            "2027 교육훈련과정 계획"은 2027년 1월경 업로드 예정입니다.
-        </p>
-    </div>
+    <!-- 2027 교육훈련과정 계획 (2026-12-16, 자료: courses-2027.json) -->
+    <section id="plan" class="w-full bg-[#eef2f8] border-b border-gray-200">
+        <div class="max-w-5xl mx-auto px-5 py-12">
+            <h2 class="text-2xl md:text-3xl font-bold text-center text-[#0b1043] mb-2">2027 교육훈련과정 계획</h2>
+            <p id="planSum" class="text-center text-[14px] md:text-[15px] text-gray-600 mb-5">교육과정 계획을 불러오는 중입니다.</p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
+                <p class="text-[14px] text-[#0b1043]">강의하고 싶은 과정이 있으면 강사로 등록해 주세요.</p>
+                <a href="guide.html" class="inline-block bg-[#0b1043] hover:bg-[#1a2470] text-white font-bold text-[15px] px-5 py-2.5 rounded-lg">강사 등록하기</a>
+            </div>
+            <div id="planTabs" class="flex flex-wrap justify-center gap-2 mb-5" role="tablist" aria-label="과정 구분"></div>
+            <div id="planList" class="space-y-2"></div>
+            <p id="planNote" class="text-[13px] text-gray-500 text-center mt-5"></p>
+        </div>
+    </section>
+    <style>
+      #plan{scroll-margin-top:72px;}
+      #planList details{background:#fff;border:1px solid #dde3ec;border-radius:12px;overflow:hidden;}
+      #planList summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:10px;align-items:flex-start;}
+      #planList summary::-webkit-details-marker{display:none;}
+      #planList summary:hover{background:#f7f9fc;}
+      #planList .pk{flex:none;font-size:12px;font-weight:700;color:#0b1043;background:#e4e9f2;border-radius:6px;padding:2px 8px;margin-top:2px;}
+      #planList .pn{font-weight:700;color:#111;font-size:16px;line-height:1.4;word-break:keep-all;}
+      #planList .pnew{display:inline-block;font-size:11.5px;font-weight:700;color:#1E6B40;background:#E3F1E8;border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:2px;}
+      #planList .pm{font-size:13.5px;color:#4b5563;margin-top:3px;word-break:keep-all;}
+      #planList .pc{margin-left:auto;flex:none;color:#6b7280;font-size:13px;white-space:nowrap;margin-top:3px;}
+      #planList details[open] .pc .ar{transform:rotate(180deg);}
+      #planList .pc .ar{display:inline-block;transition:transform .15s ease-out;}
+      #planList .ps{border-top:1px solid #eef1f5;padding:12px 16px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px;font-size:14px;color:#1f2937;}
+      #planList .ps b{color:#0b1043;margin-right:6px;}
+      #planTabs button{font-size:14px;font-weight:600;border:1px solid #c9d2df;background:#fff;color:#0b1043;border-radius:999px;padding:6px 14px;cursor:pointer;}
+      #planTabs button[aria-selected="true"]{background:#0b1043;border-color:#0b1043;color:#fff;}
+    </style>
+    <script>
+    (function(){
+      var DOW = ['일','월','화','수','목','금','토'];
+      function md(s){ var p = String(s).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + '.' + (+p[2]) + '.(' + DOW[d.getDay()] + ')'; }
+      function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+      function months(c){ var a = c['회차'].map(function(x){ return +x['시작'].slice(5, 7); }); var lo = Math.min.apply(null, a), hi = Math.max.apply(null, a); return lo === hi ? lo + '월' : lo + '~' + hi + '월'; }
+      var DATA = null, cur = '';
+      function draw(){
+        var list = DATA['과정'].filter(function(c){ return !cur || c['구분'] === cur; });
+        document.getElementById('planList').innerHTML = list.map(function(c){
+          var n = c['회차'].length;
+          var ppl = c['인원'] ? ' · 회당 ' + (Array.isArray(c['인원']) ? c['인원'].join('~') : c['인원']) + '명' : '';
+          var ses = c['회차'].map(function(x){ return '<div><b>' + esc(x['기수']) + '</b>' + md(x['시작']) + (x['종료'] !== x['시작'] ? ' ~ ' + md(x['종료']) : '') + '</div>'; }).join('');
+          return '<details><summary><span class="pk">' + esc(c['구분']) + '</span><span><span class="pn">' + esc(c['과정명']) + '</span>' + (c['신설'] ? '<span class="pnew">신설</span>' : '') +
+            '<div class="pm">' + esc(c['대상']) + ' · ' + esc(c['기간']) + ppl + '</div></span>' +
+            '<span class="pc">' + months(c) + ' · ' + n + '회 <span class="ar" aria-hidden="true">▾</span></span></summary><div class="ps">' + ses + '</div></details>';
+        }).join('');
+        [].forEach.call(document.querySelectorAll('#planTabs button'), function(b){ b.setAttribute('aria-selected', b.getAttribute('data-k') === cur ? 'true' : 'false'); });
+      }
+      fetch('courses-2027.json', { cache: 'no-cache' }).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){
+        DATA = d;
+        var cs = d['과정'], runs = cs.reduce(function(a, c){ return a + c['회차'].length; }, 0);
+        var b = String(d['기준일'] || '').split('-');
+        document.getElementById('planSum').textContent = cs.length + '개 과정 · ' + runs + '회 운영 (과정을 누르면 일정이 보입니다)';
+        document.getElementById('planNote').textContent = (b.length === 3 ? b[0] + '.' + (+b[1]) + '.' + (+b[2]) + '. 기준. ' : '') + (d['안내'] || '') + ' 문의: 교육운영팀 061-860-4735';
+        var kinds = ['기본', '전문', '특별', '민관'].filter(function(k){ return cs.some(function(c){ return c['구분'] === k; }); });
+        document.getElementById('planTabs').innerHTML = [''].concat(kinds).map(function(k){
+          var n = k ? cs.filter(function(c){ return c['구분'] === k; }).length : cs.length;
+          return '<button type="button" role="tab" data-k="' + k + '">' + (k || '전체') + ' ' + n + '</button>';
+        }).join('');
+        document.getElementById('planTabs').addEventListener('click', function(e){ var t = e.target.closest('button'); if (!t) return; cur = t.getAttribute('data-k'); draw(); });
+        draw();
+        var dl = document.getElementById('lgCourseList');
+        if (dl) dl.innerHTML = cs.map(function(c){ return c['회차'].map(function(x){ return '<option value="' + esc(c['과정명'] + ' ' + x['기수']) + '">'; }).join(''); }).join('');
+      }).catch(function(){
+        document.getElementById('planSum').textContent = '교육과정 계획을 불러오지 못했습니다. 교육운영팀(061-860-4735)으로 문의해 주세요.';
+      });
+    })();
+    </script>
 
     <section class="max-w-7xl mx-auto px-5 py-16">
         <h2 class="text-2xl md:text-3xl font-bold text-center text-[#0b1043] mb-12">주요 시설안내</h2>
@@ -639,7 +704,7 @@
                 전남광주통합특별시 장흥군 장흥읍 평화우산길 212-43 | 대표전화 061-860-4735
             </div>
             <div class="text-gray-500 text-xs">
-                &copy; 2026 Jeonnam Fire Service Academy. All rights reserved.
+                &copy; 2027 Jeonnam Fire Service Academy. All rights reserved.
             </div>
             </div>
     </footer>
@@ -655,7 +720,7 @@
             <p class="text-[13.5px] text-gray-500 mb-4">입력하시면 공직자 메일로 보낼 제목과 내용을 만들어 드립니다. 담당자가 확인한 뒤 과정 담당자를 통해 안내드립니다.</p><p id="lgCap" class="text-[12.5px] mb-3"></p>
             <form id="lodgeForm" class="space-y-3" onsubmit="submitLodge(event)">
                 <label class="block"><span class="text-[14px] font-semibold text-gray-800">과정명 <span class="text-red-600">*</span></span>
-                    <input id="lgCourse" type="text" maxlength="100" required placeholder="예: 소방위 기본교육과정 25기" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2.5 text-[15px]"></label>
+                    <datalist id="lgCourseList"></datalist><input id="lgCourse" type="text" list="lgCourseList" maxlength="100" required placeholder="과정명을 고르거나 입력 (예: 소방경 관리역량과정 1기)" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2.5 text-[15px]"></label>
                 <label class="block"><span class="text-[14px] font-semibold text-gray-800">신청인 <span class="text-red-600">*</span></span>
                     <input id="lgName" type="text" maxlength="40" required placeholder="성명" class="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2.5 text-[15px]"></label>
                 <div class="grid grid-cols-2 gap-3">
@@ -747,6 +812,6 @@
         }
     </script>
 
-  <div id="verStamp" style="text-align:center;font-size:11px;color:#9AA3AF;padding:14px 0 18px;font-family:'Pretendard',sans-serif;">화면 버전 2026-11-02 노트북판 안내 2 학교소개</div>
+  <div id="verStamp" style="text-align:center;font-size:11px;color:#9AA3AF;padding:14px 0 18px;font-family:'Pretendard',sans-serif;">화면 버전 2026-12-16 학교소개 3 (2027 계획)</div>
 </body>
 </html>
