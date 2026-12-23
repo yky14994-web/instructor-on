@@ -13,7 +13,7 @@
   .wrap { max-width:640px; margin:0 auto; padding:24px 16px 60px; }
   .sysbrand { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#10263F; color:#fff; border-radius:10px; margin-bottom:18px; }
   .sysbrand b { font-size:15px; } .sysbrand em { font-style:normal; color:#FFB38A; } .sysbrand small { font-size:12px; opacity:.85; }
-  h1 { font-size:23px; margin:4px 0 6px; letter-spacing:-.4px; }
+  h1 { font-size:23px; margin:4px 0 12px; letter-spacing:-.4px; }
   .lead { color:var(--sub); line-height:1.65; margin:0 0 16px; word-break:keep-all; }
   .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px; margin-bottom:14px; }
   .lec .k { font-size:13px; color:var(--muted); margin-bottom:2px; }
@@ -23,11 +23,14 @@
   .lec .d.late { background:#FFF4E5; color:#7A4A00; }
   .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:54px; margin-top:14px; border-radius:10px; border:0; background:var(--navy); color:#fff; font-size:17px; font-weight:700; font-family:inherit; text-decoration:none; cursor:pointer; }
   .btn:hover { background:var(--navy-d); }
-  .row { display:flex; gap:8px; margin-top:8px; }
-  .sbtn { flex:1; height:40px; border-radius:8px; border:1px solid var(--input); background:#fff; color:var(--navy); font-weight:700; font-size:14px; font-family:inherit; cursor:pointer; }
+  .tip { margin:10px 0 0; font-size:14px; color:var(--sub); text-align:center; }
+  .more { background:#fff; border:1px solid var(--line); border-radius:14px; padding:0 18px; margin-bottom:14px; }
+  .more summary { cursor:pointer; padding:14px 0; font-size:14.5px; font-weight:600; color:var(--sub); }
+  .more[open] { padding-bottom:12px; }
+  .more p { margin:0 0 10px; font-size:14px; line-height:1.6; color:var(--sub); word-break:keep-all; }
+  #subjs .box { margin-top:12px; }
+  .sbtn { width:100%; margin-top:8px; height:44px; border-radius:8px; border:1px solid var(--input); background:#fff; color:var(--navy); font-weight:700; font-size:14px; font-family:inherit; cursor:pointer; }
   .sbtn:hover { background:#F1F5FA; }
-  .steps { margin:0; padding-left:20px; line-height:1.75; color:var(--sub); font-size:14.5px; }
-  .steps b { color:var(--text); }
   .box { background:#F4F7FB; border:1px solid #D5DFEC; border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.8; word-break:break-all; }
   .box .t { color:var(--muted); display:inline-block; min-width:62px; }
   .msg { min-height:20px; margin-top:8px; font-size:14px; font-weight:600; color:var(--ok); }
@@ -40,23 +43,17 @@
 <div class="wrap">
   <div class="sysbrand"><div><b>소방교육 외래강사 <em>ON</em></b></div><small>전남소방학교</small></div>
   <h1>강의계획서 제출</h1>
-  <p class="lead">아래 <b>[메일 쓰기]</b>를 누르면 받는 주소와 제목이 채워진 메일이 열립니다. 작성한 강의계획서 <b>PDF를 첨부</b>해 보내 주세요.</p>
 
   <div id="list"></div>
 
-  <div class="card">
-    <ol class="steps">
-      <li>양식이 필요하면 <a class="link" href="guide.html#plan">양식 내려받기</a>에서 받아 작성합니다.</li>
-      <li>작성한 강의계획서를 <b>PDF 한 파일</b>로 저장합니다.</li>
-      <li><b>[메일 쓰기]</b> → 메일 앱에서 <b>첨부(클립 모양)</b>로 PDF를 넣고 보냅니다.</li>
-    </ol>
-  </div>
-  <div class="card">
-    <div class="box"><div><span class="t">받는 주소</span><b id="to">(담당자에게 문의)</b></div>
-      <div style="font-size:13px;color:#6B7480">메일 앱이 열리지 않으면 주소와 제목을 복사해 쓰시는 메일에 붙여 넣어 주세요.</div></div>
-    <div class="row"><button type="button" class="sbtn" id="cpTo">받는 주소 복사</button></div>
+  <details class="more" id="more">
+    <summary>메일 앱이 열리지 않나요?</summary>
+    <p>쓰시는 메일에 아래 주소와 제목을 붙여 넣고 PDF를 첨부해 보내 주세요.</p>
+    <div class="box"><span class="t">받는 주소</span><b id="to">(담당자에게 문의)</b></div>
+    <button type="button" class="sbtn" id="cpTo">받는 주소 복사</button>
+    <div id="subjs"></div>
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
-  </div>
+  </details>
 
   <footer>접수되면 "접수되었습니다" 확인 메일을 보내 드립니다.<br>문의 <b class="js-name">교육운영팀</b> <b class="js-phone">061-860-4735</b></footer>
 </div>
@@ -101,7 +98,8 @@
   if (!items.length) {
     var c = el('div', 'card');
     c.appendChild(el('div', 'none', '강의 정보가 없는 주소입니다.'));
-    c.appendChild(el('p', '', '배정 안내 문자의 [제출하기] 주소로 다시 열어 주세요. 또는 아래 받는 주소로 직접 보내 주세요(메일 제목: [강의계획서] 교과목 / 월-일).'));
+    c.appendChild(el('p', '', '문자의 [제출하기] 주소로 다시 열어 주세요. 또는 아래 주소로 직접 보내 주세요(메일 제목: [강의계획서] 교과목 / 월-일).'));
+    document.getElementById('more').open = true;
     list.appendChild(c);
   }
   var today = new Date(); today = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
@@ -118,15 +116,16 @@
     a.href = 'mailto:' + to.join(',') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
     if (!to.length) { a.removeAttribute('href'); a.style.opacity = '.5'; }
     c.appendChild(a);
-    var row = el('div', 'row'), b = el('button', 'sbtn', '메일 제목 복사'); b.type = 'button';
+    c.appendChild(el('p', 'tip', '열린 메일에 작성한 PDF를 첨부해 보내 주세요.'));
+    var bx = el('div', 'box'), b = el('button', 'sbtn', '메일 제목 복사'); b.type = 'button';
+    bx.appendChild(el('span', 't', '메일 제목')); bx.appendChild(el('b', '', subj));
     b.onclick = function () { copy(subj, '메일 제목'); };
-    c.appendChild(el('div', 'w', '메일 제목: ' + subj)).style.marginTop = '10px';
-    row.appendChild(b); c.appendChild(row);
+    var sj = document.getElementById('subjs'); sj.appendChild(bx); sj.appendChild(b);
     list.appendChild(c);
   });
   document.getElementById('cpTo').onclick = function () { if (to.length) copy(to.join(', '), '받는 주소'); else say('받는 주소는 담당자에게 문의해 주세요.'); };
 })();
 </script>
-<div style="text-align:center;font-size:11px;color:#9AA3AF;padding:4px 0 18px">화면 버전 2026-11-17 계획서 제출 1</div>
+<div style="text-align:center;font-size:11px;color:#9AA3AF;padding:4px 0 18px">화면 버전 2026-12-23 계획서 제출 2</div>
 </body>
 </html>

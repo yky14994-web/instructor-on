@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>강의계획서 양식 · 전남소방학교</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root { --navy:#1B3A5F; --navy-d:#142a45; --main:#3A6EA5; --text:#1a1a1a; --sub:#4A4946; --muted:#6B7480; --line:#E1E5EA; --input:#C9D1DA; --bg:#F0F2F5; --bad:#C2410C; --ok:#1E7B4A; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Pretendard',-apple-system,'Malgun Gothic',sans-serif; background:var(--bg); color:var(--text); font-size:15px; }
+  .wrap { max-width:640px; margin:0 auto; padding:24px 16px 60px; }
+  .sysbrand { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#10263F; color:#fff; border-radius:10px; margin-bottom:18px; }
+  .sysbrand b { font-size:15px; } .sysbrand em { font-style:normal; color:#FFB38A; } .sysbrand small { font-size:12px; opacity:.85; }
+  h1 { font-size:23px; margin:4px 0 4px; letter-spacing:-.4px; }
+  .lead { color:var(--sub); line-height:1.65; margin:0 0 16px; word-break:keep-all; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px; margin-bottom:14px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:54px; margin-top:14px; border-radius:10px; border:0; background:var(--navy); color:#fff; font-size:17px; font-weight:700; font-family:inherit; text-decoration:none; cursor:pointer; }
+  .btn:hover { background:var(--navy-d); }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:20px; line-height:1.7; }
+  .steps { margin:0; padding-left:20px; line-height:1.75; color:var(--sub); font-size:15px; word-break:keep-all; }
+  .steps b { color:var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sysbrand"><div><b>소방교육 외래강사 <em>ON</em></b></div><small>전남소방학교</small></div>
+  <h1>강의계획서 양식</h1>
+  <p class="lead">교안 요약서와 이론교재가 한 파일에 들어 있습니다.</p>
+
+  <div class="card">
+    <a class="btn" style="margin-top:0" href="forms/lecture-plan.hwpx" download="강의계획서_양식.hwpx"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>양식 내려받기 (한글)</a>
+  </div>
+  <div class="card">
+    <ol class="steps">
+      <li>양식을 내려받아 작성합니다.</li>
+      <li><b>PDF 한 파일</b>로 저장합니다. 한글 파일(.hwpx) 그대로는 받을 수 없습니다.</li>
+      <li>안내 문자의 <b>[제출하기]</b>를 눌러 보냅니다.</li>
+    </ol>
+  </div>
+
+  <footer>문의 <b class="js-name">교육운영팀</b> <b class="js-phone">061-860-4735</b></footer>
+</div>
+<script src="config.js"></script>
+<script>
+(function () {
+  var cfg = window.RELAY_CONFIG || {};
+  if (cfg.contactPhone) document.querySelector('.js-phone').textContent = cfg.contactPhone;
+  if (cfg.contactName) document.querySelector('.js-name').textContent = cfg.contactName;
+})();
+</script>
+<div style="text-align:center;font-size:11px;color:#9AA3AF;padding:4px 0 18px">화면 버전 2026-12-23 계획서 양식 1</div>
+</body>
+</html>
